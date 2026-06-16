@@ -1,0 +1,1703 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>스마트 푸드 랩 | 정밀 원가 및 R&D 영양 성분 분석기</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* ==========================================
+           CSS Reset & Design Tokens
+           ========================================== */
+        :root {
+            --bg-gradient: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+            --card-bg: rgba(255, 255, 255, 0.9);
+            --card-border: 1px solid rgba(226, 232, 240, 0.9);
+            --text-primary: #1e293b;
+            --text-secondary: #475569;
+            --text-muted: #64748b;
+            
+            --primary: #4f46e5; /* Indigo */
+            --primary-light: #e0e7ff;
+            --emerald: #10b981; /* Raw Materials */
+            --emerald-light: #d1fae5;
+            --indigo: #6366f1; /* Packaging */
+            --indigo-light: #e0e7ff;
+            --amber: #f59e0b; /* Processing */
+            --amber-light: #fef3c7;
+            --cyan: #06b6d4; /* Margin */
+            --cyan-light: #ecfeff;
+            --rose: #f43f5e; /* Alert/Negative */
+            --rose-light: #ffe4e6;
+
+            --font-sans: 'Outfit', 'Inter', 'Noto Sans KR', sans-serif;
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
+            --transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: var(--bg-gradient);
+            color: var(--text-primary);
+            font-family: var(--font-sans);
+            line-height: 1.6;
+            min-height: 100vh;
+            padding: 24px 16px;
+        }
+
+        /* Container Layout */
+        .app-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        /* Header Style */
+        .app-header {
+            text-align: center;
+            padding: 10px 0;
+        }
+
+        .app-header h1 {
+            font-size: 2.2rem;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            background: linear-gradient(135deg, #312e81 0%, #4f46e5 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+        }
+
+        .app-header p {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            font-weight: 500;
+        }
+
+        /* Step Guide Bar */
+        .step-guide-bar {
+            background: linear-gradient(135deg, #e0e7ff 0%, #c7d2fe 100%);
+            border: 1px solid #a5b4fc;
+            border-radius: 12px;
+            padding: 12px 18px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: #312e81;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: var(--shadow-sm);
+            transition: var(--transition);
+        }
+
+        .step-guide-bar.active-step {
+            background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%);
+            border-color: #6ee7b7;
+            color: #065f46;
+        }
+
+        .step-guide-bar.active-step-rd {
+            background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+            border-color: #fcd34d;
+            color: #92400e;
+        }
+
+        /* Main Workspace Grid */
+        .app-grid {
+            display: grid;
+            grid-template-columns: 1.150fr 1.3fr;
+            gap: 24px;
+            align-items: start;
+        }
+
+        @media (max-width: 1024px) {
+            .app-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Glassmorphism Cards */
+        .glass-card {
+            background: var(--card-bg);
+            border: var(--card-border);
+            border-radius: 18px;
+            padding: 24px;
+            box-shadow: var(--shadow-lg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            transition: var(--transition);
+        }
+
+        .glass-card:hover {
+            box-shadow: 0 12px 30px -5px rgba(0, 0, 0, 0.08);
+        }
+
+        .card-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            color: #1e1b4b;
+        }
+
+        .card-title-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card-title i {
+            color: var(--primary);
+        }
+
+        /* ==========================================
+           Left Panel: Input Form Styles
+           ========================================== */
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.88rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 6px;
+        }
+
+        .select-wrapper, .input-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .select-wrapper i, .input-wrapper i {
+            position: absolute;
+            left: 14px;
+            color: var(--text-muted);
+            font-size: 1rem;
+        }
+
+        .select-control {
+            width: 100%;
+            padding: 12px 14px 12px 42px;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 10px;
+            font-family: var(--font-sans);
+            font-size: 0.95rem;
+            font-weight: 500;
+            color: var(--text-primary);
+            background: #ffffff;
+            cursor: pointer;
+            outline: none;
+            transition: var(--transition);
+            appearance: none;
+        }
+
+        .select-control:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
+        }
+
+        .select-wrapper::after {
+            content: "\f078";
+            font-family: "Font Awesome 6 Free";
+            font-weight: 900;
+            position: absolute;
+            right: 16px;
+            color: var(--text-muted);
+            pointer-events: none;
+        }
+
+        .input-control {
+            width: 100%;
+            padding: 12px 14px 12px 42px;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 10px;
+            font-family: var(--font-sans);
+            font-size: 0.95rem;
+            font-weight: 500;
+            color: var(--text-primary);
+            background: #ffffff;
+            outline: none;
+            transition: var(--transition);
+        }
+
+        .input-control:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
+        }
+
+        .input-control:disabled {
+            background-color: #f1f5f9;
+            color: var(--text-muted);
+            cursor: not-allowed;
+            border-color: #e2e8f0;
+        }
+
+        /* Guide Messages */
+        .guide-box {
+            background-color: var(--primary-light);
+            border-left: 4px solid var(--primary);
+            padding: 12px 16px;
+            border-radius: 8px;
+            font-size: 0.88rem;
+            font-weight: 500;
+            color: #312e81;
+            margin-bottom: 18px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* Ingredients Editor with Range Sliders */
+        .ingredients-editor {
+            border-top: 1.5px dashed #e2e8f0;
+            padding-top: 16px;
+            margin-top: 16px;
+        }
+
+        .ingredients-title {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: #1e1b4b;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .ratio-badge {
+            font-size: 0.8rem;
+            background-color: #f1f5f9;
+            padding: 3px 8px;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+
+        /* Sliders Grid Design */
+        .ingredient-slider-row {
+            margin-bottom: 14px;
+            background-color: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 10px 12px;
+            transition: var(--transition);
+        }
+
+        .ingredient-slider-row:hover {
+            border-color: var(--primary-light);
+            background-color: #ffffff;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .slider-row-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 6px;
+        }
+
+        .ingredient-name {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .slider-values {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .ingredient-weight {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .ingredient-pct {
+            font-size: 0.85rem;
+            font-weight: 800;
+            color: var(--primary);
+        }
+
+        .ratio-range-slider {
+            width: 100%;
+            height: 6px;
+            background: #cbd5e1;
+            border-radius: 3px;
+            outline: none;
+            appearance: none;
+            cursor: pointer;
+        }
+
+        .ratio-range-slider::-webkit-slider-thumb {
+            appearance: none;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: var(--primary);
+            cursor: pointer;
+            transition: var(--transition);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
+        }
+
+        .ratio-range-slider::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+            background: #3b82f6;
+        }
+
+        /* Buttons */
+        .btn-calc {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #4f46e5 0%, #3b82f6 100%);
+            border: none;
+            border-radius: 10px;
+            color: #ffffff;
+            font-family: var(--font-sans);
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: var(--transition);
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .btn-calc:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 18px rgba(79, 70, 229, 0.35);
+        }
+
+        .btn-calc:disabled {
+            background: #cbd5e1;
+            color: #94a3b8;
+            box-shadow: none;
+            cursor: not-allowed;
+        }
+
+        .ratio-validator {
+            font-size: 0.8rem;
+            margin-top: 8px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .valid-msg { color: var(--emerald); font-weight: 600; }
+        .invalid-msg { color: var(--rose); font-weight: 600; }
+
+        /* ==========================================
+           Right Panel: Dashboard Tabs & Outputs
+           ========================================== */
+        .placeholder-card {
+            min-height: 480px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            color: var(--text-muted);
+            border: 2px dashed #cbd5e1;
+            background: rgba(248, 250, 252, 0.4);
+            border-radius: 12px;
+        }
+
+        .placeholder-icon {
+            font-size: 3.5rem;
+            color: #94a3b8;
+            margin-bottom: 20px;
+            animation: bounce 2s infinite;
+        }
+
+        .placeholder-text {
+            font-size: 1.05rem;
+            font-weight: 600;
+            max-width: 320px;
+            line-height: 1.5;
+        }
+
+        /* Tab Navigation Bar */
+        .dashboard-tabs {
+            display: flex;
+            gap: 6px;
+            border-bottom: 2px solid #e2e8f0;
+            margin-bottom: 18px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            background: none;
+            border: none;
+            padding: 10px 14px;
+            font-family: var(--font-sans);
+            font-size: 0.88rem;
+            font-weight: 700;
+            color: var(--text-secondary);
+            border-bottom: 3px solid transparent;
+            cursor: pointer;
+            transition: var(--transition);
+            text-align: center;
+            outline: none;
+        }
+
+        .tab-btn:hover {
+            color: var(--primary);
+            background-color: #f1f5f9;
+            border-radius: 8px 8px 0 0;
+        }
+
+        .tab-btn.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+        }
+
+        /* Tab Content Containers */
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.35s ease;
+        }
+
+        .tab-content.active-content {
+            display: block;
+        }
+
+        .dashboard-content {
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+
+        /* Cost Stacked Bar Section */
+        .cost-section {
+            margin-bottom: 12px;
+        }
+
+        .price-summary {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 12px;
+        }
+
+        .price-summary .label {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+
+        .price-summary .val {
+            font-size: 1.6rem;
+            font-weight: 800;
+            color: #1e1b4b;
+        }
+
+        /* CSS Flexbox Stacked Bar Chart */
+        .stacked-bar-container {
+            height: 38px;
+            width: 100%;
+            border-radius: 19px;
+            overflow: hidden;
+            display: flex;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.1);
+            background-color: #cbd5e1;
+            margin-bottom: 16px;
+            border: 1px solid rgba(0,0,0,0.05);
+        }
+
+        .bar-segment {
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #ffffff;
+            font-size: 0.78rem;
+            font-weight: 800;
+            transition: width 0.35s ease;
+            position: relative;
+            white-space: nowrap;
+        }
+
+        .segment-tooltip {
+            position: absolute;
+            background-color: rgba(30, 41, 59, 0.95);
+            color: #fff;
+            padding: 6px 10px;
+            border-radius: 6px;
+            font-size: 0.7rem;
+            bottom: 100%;
+            left: 50%;
+            transform: translate(-50%, -4px);
+            opacity: 0;
+            pointer-events: none;
+            transition: var(--transition);
+            z-index: 10;
+            box-shadow: var(--shadow-md);
+        }
+
+        .bar-segment:hover .segment-tooltip {
+            opacity: 1;
+            transform: translate(-50%, -8px);
+        }
+
+        /* Segment Colors */
+        .bg-raw { background: var(--emerald); }
+        .bg-pack { background: var(--indigo); }
+        .bg-proc { background: var(--amber); }
+        .bg-margin { background: var(--cyan); }
+        .bg-negative { background: var(--rose); }
+
+        .cost-legend {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            background-color: #f8fafc;
+            border-radius: 10px;
+            padding: 14px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.85rem;
+        }
+
+        .legend-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .legend-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .legend-info .name {
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+
+        .legend-info .value {
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        /* ==========================================
+           Korean Food Facts Label (Nutrition Table)
+           ========================================== */
+        .nutrition-label-container {
+            display: flex;
+            justify-content: center;
+        }
+
+        .nutrition-label {
+            width: 100%;
+            max-width: 360px;
+            border: 3.5px solid #000000;
+            background-color: #ffffff;
+            padding: 12px;
+            color: #000000;
+            font-family: var(--font-sans);
+        }
+
+        .nutrition-label .label-title {
+            font-size: 1.7rem;
+            font-weight: 900;
+            text-align: center;
+            border-bottom: 7px solid #000000;
+            padding-bottom: 2px;
+            letter-spacing: -1px;
+        }
+
+        .nutrition-label .servings-info {
+            font-size: 0.85rem;
+            font-weight: 700;
+            padding: 6px 0;
+            border-bottom: 3.5px solid #000000;
+        }
+
+        .nutrition-label .calories-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            font-size: 0.95rem;
+            font-weight: 700;
+            padding: 6px 0;
+            border-bottom: 7px solid #000000;
+        }
+
+        .nutrition-label .calories-row .cal-val {
+            font-size: 1.7rem;
+            font-weight: 900;
+        }
+
+        .nutrition-label .daily-value-title {
+            text-align: right;
+            font-size: 0.7rem;
+            font-weight: 900;
+            padding: 4px 0;
+            border-bottom: 1.5px solid #000000;
+        }
+
+        .nutrition-label .nutrient-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+            padding: 5px 0;
+            border-bottom: 1.5px solid #000000;
+        }
+
+        .nutrition-label .nutrient-row.sub-row {
+            padding-left: 15px;
+            font-size: 0.8rem;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .nutrition-label .nutrient-row strong {
+            font-weight: 900;
+        }
+
+        .nutrition-label .nutrient-row .val-pct {
+            font-weight: 800;
+        }
+
+        .nutrition-label .footnote {
+            font-size: 0.68rem;
+            font-weight: 500;
+            line-height: 1.3;
+            color: #334155;
+            padding-top: 8px;
+            border-top: 3.5px solid #000000;
+            margin-top: 8px;
+            text-align: justify;
+        }
+
+        /* ==========================================
+           Tab 3: Detailed Calculations Dump Styles
+           ========================================== */
+        .calculation-dump {
+            font-family: var(--font-sans);
+            color: var(--text-primary);
+        }
+
+        .dump-header {
+            font-size: 0.95rem;
+            font-weight: 800;
+            color: #1e1b4b;
+            border-left: 4px solid var(--primary);
+            padding-left: 8px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .dump-section {
+            background-color: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 14px;
+            margin-bottom: 16px;
+        }
+
+        .dump-step-title {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--text-secondary);
+            margin-bottom: 6px;
+        }
+
+        .dump-list {
+            list-style: none;
+            padding-left: 0;
+            margin-bottom: 12px;
+        }
+
+        .dump-list li {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            padding: 4px 0;
+            border-bottom: 1px dashed #f1f5f9;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .dump-list li strong {
+            color: var(--text-primary);
+        }
+
+        .dump-total-line {
+            font-size: 0.85rem !important;
+            font-weight: 700;
+            color: var(--emerald) !important;
+            border-top: 1.5px solid #cbd5e1;
+            border-bottom: none !important;
+            margin-top: 4px;
+            padding-top: 6px !important;
+        }
+
+        .dump-formula-box {
+            background-color: #ffffff;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 10px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-align: center;
+            box-shadow: var(--shadow-sm);
+            line-height: 1.5;
+        }
+
+        .dump-formula-box strong {
+            color: var(--primary);
+            font-size: 0.9rem;
+        }
+
+        /* ==========================================
+           Bottom Section: R&D Consulting Report
+           ========================================== */
+        .report-section {
+            margin-top: 8px;
+        }
+
+        .report-card {
+            border-left: 6px solid var(--amber);
+            background: linear-gradient(to right, var(--amber-light) 0%, rgba(255, 255, 255, 0.8) 100%);
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .report-header {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: #78350f;
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .report-text {
+            font-size: 0.92rem;
+            font-weight: 500;
+            line-height: 1.7;
+            color: #451a03;
+            text-align: justify;
+        }
+
+        /* Footer */
+        .app-footer {
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.82rem;
+            padding: 16px 0;
+            border-top: 1px solid rgba(226, 232, 240, 0.5);
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-6px); }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <h1><i class="fa-solid fa-flask-vial"></i> Smart Food Lab</h1>
+            <p>시판 완제품 원가 분석 시뮬레이터 및 식품공학 R&D 컨설팅 플랫폼</p>
+        </header>
+
+        <!-- Dynamic Step Guide Bar -->
+        <div class="step-guide-bar" id="step-guide-bar">
+            <i class="fa-solid fa-palette"></i>
+            <span id="step-guide-text">🎨 1단계: 식품을 선택하고 [원가 및 영양 분석 시작] 버튼을 누르세요.</span>
+        </div>
+
+        <!-- Main Workspace -->
+        <main class="app-grid">
+            <!-- Left Panel: Input & Setting -->
+            <section class="glass-card">
+                <div class="card-title">
+                    <div class="card-title-left">
+                        <i class="fa-solid fa-gears"></i>
+                        <span>분석 조건 설정</span>
+                    </div>
+                </div>
+
+                <!-- Product Selector -->
+                <div class="form-group">
+                    <label for="product-select">대상 완제품 선택</label>
+                    <div class="select-wrapper">
+                        <i class="fa-solid fa-store"></i>
+                        <select id="product-select" class="select-control">
+                            <option value="">-- 분석할 식품을 선택해 주세요 --</option>
+                            <option value="strawberry_jam">시중 딸기잼 (기본 500g / 6,500원)</option>
+                            <option value="potato_chips">시중 생감자칩 (기본 150g / 3,000원)</option>
+                            <option value="choco_milk">시중 초코우유 (기본 200ml / 1,200원)</option>
+                            <option value="instant_rice">시중 즉석밥 (기본 210g / 1,800원)</option>
+                            <option value="frozen_dumplings">시중 냉동만두 (기본 400g / 4,800원)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Active Input Fields (Initially Disabled) -->
+                <div id="dynamic-inputs-container">
+                    <div class="guide-box" id="left-guide-msg">
+                        <i class="fa-solid fa-circle-info"></i>
+                        <span>분석할 식품을 선택하고 원가 및 영양 분석시작을 누르세요.</span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="input-capacity">제품 내용량 (g 또는 ml)</label>
+                        <div class="input-wrapper">
+                            <i class="fa-solid fa-scale-balanced"></i>
+                            <input type="number" id="input-capacity" class="input-control" placeholder="식품 선택 시 활성화" disabled min="1" step="1">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="input-price">시중 소비자가격 (원)</label>
+                        <div class="input-wrapper">
+                            <i class="fa-solid fa-won-sign"></i>
+                            <input type="number" id="input-price" class="input-control" placeholder="식품 선택 시 활성화" disabled min="0" step="10">
+                        </div>
+                    </div>
+
+                    <!-- Ingredients Editor Card -->
+                    <div class="ingredients-editor" id="ingredients-editor-section" style="display: none;">
+                        <div class="ingredients-title">
+                            <span>R&D 배합비 조절 슬라이더</span>
+                            <span id="total-ratio-badge" class="ratio-badge">합계: 0%</span>
+                        </div>
+                        
+                        <div id="ingredients-inputs-list">
+                            <!-- Dynamic ingredient range sliders here -->
+                        </div>
+                        
+                        <div class="ratio-validator" id="validator-result">
+                            <!-- Validator text here -->
+                        </div>
+                    </div>
+
+                    <button type="button" class="btn-calc" id="btn-submit" disabled>
+                        <i class="fa-solid fa-chart-line"></i> 원가 및 영양 분석 시작
+                    </button>
+                </div>
+            </section>
+
+            <!-- Right Panel: Dashboard -->
+            <section class="glass-card" style="position: relative;">
+                <!-- Placeholder Card (Shown Initially) -->
+                <div class="placeholder-card" id="dashboard-placeholder">
+                    <i class="fa-solid fa-chart-pie placeholder-icon"></i>
+                    <p class="placeholder-text">제조 원가 비중과 자동으로 산출된 영양성분표를 확인하세요.</p>
+                </div>
+
+                <!-- Dashboard Content (Shown after analysis starts) -->
+                <div class="dashboard-content" id="dashboard-content">
+                    
+                    <!-- Tab Navigation Header -->
+                    <div class="dashboard-tabs">
+                        <button class="tab-btn active" id="btn-tab-1" onclick="switchTab(1)">원가 그래프</button>
+                        <button class="tab-btn" id="btn-tab-2" onclick="switchTab(2)">영양성분표</button>
+                        <button class="tab-btn" id="btn-tab-3" onclick="switchTab(3)">상세 계산 과정</button>
+                    </div>
+
+                    <!-- Tab 1: Cost Graph -->
+                    <div id="tab-content-1" class="tab-content active-content">
+                        <!-- Cost Breakdown Graphic -->
+                        <div class="cost-section">
+                            <div class="price-summary">
+                                <span class="label">시중 소비자가격</span>
+                                <span class="val" id="summary-consumer-price">0원</span>
+                            </div>
+
+                            <!-- Flexbox Stacked Bar Chart -->
+                            <div class="stacked-bar-container" id="stacked-bar">
+                                <!-- Dynamic segments will go here -->
+                            </div>
+
+                            <!-- Legend Details -->
+                            <div class="cost-legend">
+                                <div class="legend-item">
+                                    <div class="legend-dot bg-raw"></div>
+                                    <div class="legend-info">
+                                        <span class="name">원재료비</span>
+                                        <span class="value" id="legend-raw-val">0원 (0%)</span>
+                                    </div>
+                                </div>
+                                <div class="legend-item">
+                                    <div class="legend-dot bg-pack"></div>
+                                    <div class="legend-info">
+                                        <span class="name">포장재비</span>
+                                        <span class="value" id="legend-pack-val">0원 (0%)</span>
+                                    </div>
+                                </div>
+                                <div class="legend-item">
+                                    <div class="legend-dot bg-proc"></div>
+                                    <div class="legend-info">
+                                        <span class="name">가공공정비</span>
+                                        <span class="value" id="legend-proc-val">0원 (0%)</span>
+                                    </div>
+                                </div>
+                                <div class="legend-item">
+                                    <div class="legend-dot bg-margin" id="legend-margin-dot"></div>
+                                    <div class="legend-info">
+                                        <span class="name" id="legend-margin-name">유통 및 마진</span>
+                                        <span class="value" id="legend-margin-val">0원 (0%)</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tab 2: Nutrition Label -->
+                    <div id="tab-content-2" class="tab-content">
+                        <!-- Standard Nutrition Label -->
+                        <div class="nutrition-label-container">
+                            <div class="nutrition-label">
+                                <h2 class="label-title">영양성분표</h2>
+                                <div class="servings-info">
+                                    <div>총 내용량 <span id="nut-label-capacity">0g</span></div>
+                                </div>
+                                <div class="calories-row">
+                                    <span>열량</span>
+                                    <span class="cal-val"><span id="nut-label-calories">0</span> kcal</span>
+                                </div>
+                                <div class="daily-value-title">1일 영양성분 기준치에 대한 비율 (%)</div>
+                                
+                                <div class="nutrient-row">
+                                    <span><strong>나트륨</strong> <span id="nut-val-sodium">0mg</span></span>
+                                    <span class="val-pct" id="nut-pct-sodium">0%</span>
+                                </div>
+                                <div class="nutrient-row">
+                                    <span><strong>탄수화물</strong> <span id="nut-val-carb">0g</span></span>
+                                    <span class="val-pct" id="nut-pct-carb">0%</span>
+                                </div>
+                                <div class="nutrient-row sub-row">
+                                    <span>당류 <span id="nut-val-sugar">0g</span></span>
+                                    <span class="val-pct" id="nut-pct-sugar">0%</span>
+                                </div>
+                                <div class="nutrient-row">
+                                    <span><strong>지방</strong> <span id="nut-val-fat">0g</span></span>
+                                    <span class="val-pct" id="nut-pct-fat">0%</span>
+                                </div>
+                                <div class="nutrient-row sub-row">
+                                    <span>포화지방 <span id="nut-val-satfat">0g</span></span>
+                                    <span class="val-pct" id="nut-pct-satfat">0%</span>
+                                </div>
+                                <div class="nutrient-row">
+                                    <span><strong>단백질</strong> <span id="nut-val-protein">0g</span></span>
+                                    <span class="val-pct" id="nut-pct-protein">0%</span>
+                                </div>
+                                <div class="footnote">
+                                    * 1일 영양성분 기준치에 대한 비율(%)은 2,000kcal 기준이므로 개인의 필요 열량에 따라 다를 수 있습니다.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tab 3: Detailed Calculations Process (Dumped) -->
+                    <div id="tab-content-3" class="tab-content">
+                        <!-- Dynamic dump content will be placed here -->
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Bottom Report -->
+        <section class="report-section">
+            <div class="glass-card report-card" id="report-card">
+                <div class="report-header">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                    <span>식품공학 R&D 기술 진단 보고서</span>
+                </div>
+                <p class="report-text" id="report-text-content">
+                    <!-- Dynamic Report Content -->
+                </p>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="app-footer">
+            <p>&copy; 2026 Smart Food Lab. All rights reserved.</p>
+        </footer>
+    </div>
+
+    <!-- ==========================================
+         JavaScript Logic Engine
+         ========================================== -->
+    <script>
+        // 1. Food Database Definition
+        const FOOD_DB = {
+            strawberry_jam: {
+                name: "시중 딸기잼",
+                capacity: 500,
+                price: 6500,
+                packagingCost: 700, // 유리병
+                packagingName: "유리병 포장",
+                report: "⚠️ [식품공학 R&D 진단] 본 제품은 가공 과정에서 설탕의 비중이 높아 당류 함량이 과다합니다. 전통적인 가열 농축 방식 대신 '감압 농축 공정'을 도입하면 낮은 온도에서 수분을 증발시켜 딸기 고유의 향미를 보존할 수 있습니다. 또한, 설탕의 30%를 천연 대체 감미료인 '알룰로스'로 대체하면 원가는 약 12% 상승하나 칼로리와 당류를 크게 낮춘 '웰빙 트렌드 맞춤형 제품'으로 개량 가능합니다.",
+                ingredients: [
+                    { key: "strawberry", name: "국산 딸기", ratio: 50, pricePerG: 8.0, cal100g: 32, carb100g: 8.0, sugar100g: 4.3, protein100g: 0.9, fat100g: 0, satFat100g: 0, sodium100g: 1 },
+                    { key: "sugar", name: "백설탕", ratio: 45, pricePerG: 1.5, cal100g: 387, carb100g: 100.0, sugar100g: 100.0, protein100g: 0, fat100g: 0, satFat100g: 0, sodium100g: 0 },
+                    { key: "pectin", name: "펙틴 및 첨가물", ratio: 5, pricePerG: 5.0, cal100g: 324, carb100g: 80.0, sugar100g: 0, protein100g: 0, fat100g: 0, satFat100g: 0, sodium100g: 100 }
+                ],
+                processingCost: 400
+            },
+            potato_chips: {
+                name: "시중 생감자칩",
+                capacity: 150,
+                price: 3000,
+                packagingCost: 300, // 감자칩 봉지
+                packagingName: "봉지 포장",
+                report: "⚠️ [식품공학 R&D 진단] 유탕 처리 제품 특성상 지방 함량이 높고 고온 가공 시 유해물질(아크릴아마이드) 발생 우려가 있습니다. 대기압 상태가 아닌 가압 및 진공 상태에서 튀겨내는 '진공 저온 유탕 공정'을 적용하면, 기름의 흡수율을 20% 이상 낮춰 담백한 고품질 저지방 스낵을 생산할 수 있으며 원료 수율 관리 측면에서도 원가 절감 효과를 기대할 수 있습니다.",
+                ingredients: [
+                    { key: "potato", name: "생감자", ratio: 90, pricePerG: 2.0, cal100g: 66, carb100g: 15.0, sugar100g: 0.2, protein100g: 2.0, fat100g: 0, satFat100g: 0, sodium100g: 3 },
+                    { key: "oil", name: "식물성 유지", ratio: 9, pricePerG: 4.0, cal100g: 884, carb100g: 0, sugar100g: 0, protein100g: 0, fat100g: 100.0, satFat100g: 15.0, sodium100g: 0 },
+                    { key: "salt", name: "정제소금", ratio: 1, pricePerG: 1.0, cal100g: 0, carb100g: 0, sugar100g: 0, protein100g: 0, fat100g: 0, satFat100g: 0, sodium100g: 38758 }
+                ],
+                processingCost: 400
+            },
+            choco_milk: {
+                name: "시중 초코우유",
+                capacity: 200,
+                price: 1200,
+                packagingCost: 150, // 멸균팩
+                packagingName: "멸균팩 포장",
+                report: "⚠️ [식품공학 R&D 진단] 유가공 제품 특성상 보존성 및 유화 안정성이 중요합니다. 기존의 고온 단시간 살균(HTST) 대신 '초고온 멸균 공정(UHT)' 및 '2단계 고압 균질화 기술'을 도입하면 코코아 분말의 침전을 차단하고 유지방구 현탁성을 높여 보존기한을 늘릴 수 있습니다. 또한, 백설탕의 일부를 '효소처리 알룰로스'와 식이섬유로 대체하면 초코우유 본연의 묵직한 바디감은 유지하면서 당류는 30% 이상 줄인 기능성 저당 유음료 개발이 가능합니다.",
+                ingredients: [
+                    { key: "milk", name: "국산 원유", ratio: 80, pricePerG: 1.5, cal100g: 65, carb100g: 5.0, sugar100g: 5.0, protein100g: 3.0, fat100g: 3.5, satFat100g: 2.1, sodium100g: 50 },
+                    { key: "sugar", name: "백설탕", ratio: 15, pricePerG: 1.5, cal100g: 387, carb100g: 100.0, sugar100g: 100.0, protein100g: 0, fat100g: 0, satFat100g: 0, sodium100g: 0 },
+                    { key: "cocoa", name: "코코아분말", ratio: 4, pricePerG: 15.0, cal100g: 228, carb100g: 58.0, sugar100g: 1.8, protein100g: 20.0, fat100g: 14.0, satFat100g: 8.4, sodium100g: 21 },
+                    { key: "additive", name: "첨가물", ratio: 1, pricePerG: 5.0, cal100g: 324, carb100g: 80.0, sugar100g: 0, protein100g: 0, fat100g: 0, satFat100g: 0, sodium100g: 100 }
+                ],
+                processingCost: 200
+            },
+            instant_rice: {
+                name: "시중 즉석밥",
+                capacity: 210,
+                price: 1800,
+                packagingCost: 250, // 내열용기
+                packagingName: "내열용기 포장",
+                report: "⚠️ [식품공학 R&D 진단] 즉석밥 제품은 전분의 호화 및 노화 방지 기술이 원료 품질을 좌우합니다. 쌀의 외피를 정밀하게 깎아내는 '저온 도정 공정'과 밥솥 내부를 순간 진공 처리하여 쌀알 내부까지 수분을 빠르게 침투시키는 '진공 가압 취반 공정'을 도입하면 식감을 극대화할 수 있습니다. 보존성 향상을 위한 미량의 산도조절제 첨가 시, 유기산의 농도 조절 및 고온 가압 살균(Retort) 공정 최적화를 통해 특유의 신맛을 억제하면서 상온 유통 안정성을 대폭 확보할 수 있습니다.",
+                ingredients: [
+                    { key: "rice", name: "국산 쌀", ratio: 99.9, pricePerG: 3.0, cal100g: 360, carb100g: 79.0, sugar100g: 0, protein100g: 7.0, fat100g: 1.0, satFat100g: 0.2, sodium100g: 2 },
+                    { key: "additive", name: "산도조절제(첨가물)", ratio: 0.1, pricePerG: 5.0, cal100g: 0, carb100g: 0, sugar100g: 0, protein100g: 0, fat100g: 0, satFat100g: 0, sodium100g: 100 }
+                ],
+                processingCost: 300
+            },
+            frozen_dumplings: {
+                name: "시중 냉동만두",
+                capacity: 400,
+                price: 4800,
+                packagingCost: 350, // 냉동봉지
+                packagingName: "냉동봉지 포장",
+                report: "⚠️ [식품공학 R&D 진단] 육즙 보존과 만두피의 쫄깃한 식감 유지가 R&D의 핵심입니다. 만두소 고기 배합 시 '진공 혼반 공정'을 도입하면 고기 입자 사이의 공기를 제거해 결착력을 높이고 만두를 쪘을 때 풍부한 육즙을 잡아둘 수 있습니다. 만두피의 경우, 반죽 시 밀가루 단백질(글루텐)의 망상 구조를 극대화하는 '진공 반죽 및 다단 압연 기술'을 적용하면 얇으면서도 잘 터지지 않는 쫄깃한 식감을 구현할 수 있으며, 급속 냉동 공정(IQF)을 통해 빙결정을 최소화하여 해동 시 드립 발생을 방지할 수 있습니다.",
+                ingredients: [
+                    { key: "pork", name: "국내산 돈육", ratio: 35, pricePerG: 9.0, cal100g: 242, carb100g: 0, sugar100g: 0, protein100g: 18.0, fat100g: 18.0, satFat100g: 7.2, sodium100g: 50 },
+                    { key: "flour", name: "밀가루", ratio: 35, pricePerG: 1.2, cal100g: 364, carb100g: 76.0, sugar100g: 0.3, protein100g: 10.0, fat100g: 1.0, satFat100g: 0.2, sodium100g: 2 },
+                    { key: "chives", name: "부추", ratio: 28, pricePerG: 4.0, cal100g: 21, carb100g: 4.0, sugar100g: 0, protein100g: 2.0, fat100g: 0.2, satFat100g: 0, sodium100g: 3 },
+                    { key: "salt", name: "정제소금", ratio: 2, pricePerG: 1.0, cal100g: 0, carb100g: 0, sugar100g: 0, protein100g: 0, fat100g: 0, satFat100g: 0, sodium100g: 38758 }
+                ],
+                processingCost: 450
+            }
+        };
+
+        // 2. Korean Daily Values (Standard reference values)
+        const DAILY_VALUES = {
+            carb: 324, // g
+            sugar: 100, // g
+            protein: 55, // g
+            fat: 54, // g
+            satfat: 15, // g
+            sodium: 2000 // mg
+        };
+
+        // State Management
+        let currentProduct = null;
+        let dashboardVisible = false;
+        let activeTabNum = 1;
+
+        // 4. Element Selectors
+        const productSelect = document.getElementById("product-select");
+        const capacityInput = document.getElementById("input-capacity");
+        const priceInput = document.getElementById("input-price");
+        const submitBtn = document.getElementById("btn-submit");
+        const leftGuideMsg = document.getElementById("left-guide-msg");
+        const ingredientsSection = document.getElementById("ingredients-editor-section");
+        const ingredientsInputsList = document.getElementById("ingredients-inputs-list");
+        const totalRatioBadge = document.getElementById("total-ratio-badge");
+        const validatorResult = document.getElementById("validator-result");
+
+        const dashboardPlaceholder = document.getElementById("dashboard-placeholder");
+        const dashboardContent = document.getElementById("dashboard-content");
+        const reportCard = document.getElementById("report-card");
+        const reportTextContent = document.getElementById("report-text-content");
+
+        // Top Guide Bar Selectors
+        const stepGuideBar = document.getElementById("step-guide-bar");
+        const stepGuideText = document.getElementById("step-guide-text");
+
+        // UI Text Element Bindings (Tab 1)
+        const summaryConsumerPrice = document.getElementById("summary-consumer-price");
+        const stackedBar = document.getElementById("stacked-bar");
+
+        const legendRawVal = document.getElementById("legend-raw-val");
+        const legendPackVal = document.getElementById("legend-pack-val");
+        const legendProcVal = document.getElementById("legend-proc-val");
+        const legendMarginVal = document.getElementById("legend-margin-val");
+        const legendMarginDot = document.getElementById("legend-margin-dot");
+        const legendMarginName = document.getElementById("legend-margin-name");
+
+        // Nutrition Label Elements (Tab 2)
+        const nutLabelCapacity = document.getElementById("nut-label-capacity");
+        const nutLabelCalories = document.getElementById("nut-label-calories");
+        const nutValSodium = document.getElementById("nut-val-sodium");
+        const nutPctSodium = document.getElementById("nut-pct-sodium");
+        const nutValCarb = document.getElementById("nut-val-carb");
+        const nutPctCarb = document.getElementById("nut-pct-carb");
+        const nutValSugar = document.getElementById("nut-val-sugar");
+        const nutPctSugar = document.getElementById("nut-pct-sugar");
+        const nutValFat = document.getElementById("nut-val-fat");
+        const nutPctFat = document.getElementById("nut-pct-fat");
+        const nutValSatfat = document.getElementById("nut-val-satfat");
+        const nutPctSatfat = document.getElementById("nut-pct-satfat");
+        const nutValProtein = document.getElementById("nut-val-protein");
+        const nutPctProtein = document.getElementById("nut-pct-protein");
+
+        // 5. Event Listeners Setup
+        productSelect.addEventListener("change", handleProductSelect);
+        capacityInput.addEventListener("input", handleInputChange);
+        priceInput.addEventListener("input", handleInputChange);
+        submitBtn.addEventListener("click", startAnalysis);
+
+        // 6. Functions
+
+        // Tabs switcher function
+        window.switchTab = function(tabNum) {
+            activeTabNum = tabNum;
+            
+            // Toggle tab button classes
+            for (let i = 1; i <= 3; i++) {
+                const btn = document.getElementById(`btn-tab-${i}`);
+                const content = document.getElementById(`tab-content-${i}`);
+                if (i === tabNum) {
+                    btn.classList.add("active");
+                    content.classList.add("active-content");
+                } else {
+                    btn.classList.remove("active");
+                    content.classList.remove("active-content");
+                }
+            }
+        };
+
+        // Handle food selection from dropdown
+        function handleProductSelect() {
+            const selectedKey = productSelect.value;
+            dashboardVisible = false;
+            
+            // Hide Dashboard outputs, show placeholders
+            dashboardContent.style.display = "none";
+            reportCard.style.display = "none";
+            dashboardPlaceholder.style.display = "flex";
+
+            // Reset Top Guide Bar
+            stepGuideBar.className = "step-guide-bar";
+            stepGuideBar.innerHTML = '<i class="fa-solid fa-palette"></i><span id="step-guide-text">🎨 1단계: 식품을 선택하고 [원가 및 영양 분석 시작] 버튼을 누르세요.</span>';
+
+            if (!selectedKey) {
+                // No product selected
+                currentProduct = null;
+                capacityInput.value = "";
+                priceInput.value = "";
+                capacityInput.disabled = true;
+                priceInput.disabled = true;
+                submitBtn.disabled = true;
+                leftGuideMsg.style.display = "flex";
+                leftGuideMsg.innerHTML = '<i class="fa-solid fa-circle-info"></i><span>분석할 식품을 선택하고 원가 및 영양 분석시작을 누르세요.</span>';
+                ingredientsSection.style.display = "none";
+                return;
+            }
+
+            // Clone selected product from DB to allow user modification
+            const productSource = FOOD_DB[selectedKey];
+            currentProduct = {
+                key: selectedKey,
+                name: productSource.name,
+                capacity: productSource.capacity,
+                price: productSource.price,
+                packagingCost: productSource.packagingCost,
+                packagingName: productSource.packagingName,
+                report: productSource.report,
+                processingCost: productSource.processingCost,
+                ingredients: productSource.ingredients.map(ing => ({ ...ing }))
+            };
+
+            // Set inputs
+            capacityInput.disabled = false;
+            priceInput.disabled = false;
+            capacityInput.value = currentProduct.capacity;
+            priceInput.value = currentProduct.price;
+
+            // Generate ingredient range sliders
+            generateIngredientsEditor();
+            
+            // Update Guide Message
+            leftGuideMsg.style.display = "flex";
+            leftGuideMsg.innerHTML = '<i class="fa-solid fa-circle-info"></i><span>수정할 때는 변경된 수치에 맞추어 실시간으로 원가와 영양 성분이 업데이트됩니다.</span>';
+
+            validateRatiosAndSetSubmitState();
+        }
+
+        // Generate input range sliders for ingredients
+        function generateIngredientsEditor() {
+            ingredientsInputsList.innerHTML = "";
+            currentProduct.ingredients.forEach((ing, index) => {
+                const row = document.createElement("div");
+                row.className = "ingredient-slider-row";
+                const weight = currentProduct.capacity * (ing.ratio / 100);
+                row.innerHTML = `
+                    <div class="slider-row-header">
+                        <span class="ingredient-name">${ing.name} <span style="font-weight: 500; font-size: 0.75rem; color: var(--text-muted);">(${ing.pricePerG}원/g)</span></span>
+                        <div class="slider-values">
+                            <span class="ingredient-weight" id="weight-val-${index}">(${weight.toFixed(1)}g)</span>
+                            <span class="ingredient-pct" id="ratio-val-${index}">${ing.ratio.toFixed(1)}%</span>
+                        </div>
+                    </div>
+                    <input type="range" id="slider-${index}" class="ratio-range-slider" min="0" max="100" step="0.1" value="${ing.ratio}">
+                `;
+                
+                // Add event listener to range inputs
+                const slider = row.querySelector(".ratio-range-slider");
+                slider.addEventListener("input", (e) => {
+                    const newValue = parseFloat(e.target.value);
+                    adjustRatios(index, newValue);
+                    
+                    // Mark as step 3 if dashboard is open
+                    if (dashboardVisible) {
+                        stepGuideBar.className = "step-guide-bar active-step-rd";
+                        stepGuideBar.innerHTML = '<i class="fa-solid fa-arrows-spin"></i><span id="step-guide-text">🔄 [3단계] 맞춤형 R&D 배합 조절 중: 성분 변화에 따른 원가 상승률과 수정 애트워터 칼로리 절감 효과를 실시간으로 비교해 보세요!</span>';
+                    }
+                });
+                
+                ingredientsInputsList.appendChild(row);
+            });
+            ingredientsSection.style.display = "block";
+        }
+
+        // Proportional slider adjustment to maintain exactly 100% total
+        function adjustRatios(changedIndex, newValue) {
+            if (!currentProduct) return;
+            const ingredients = currentProduct.ingredients;
+            const n = ingredients.length;
+            if (n <= 1) return;
+
+            // Update the ratio of the changed ingredient
+            ingredients[changedIndex].ratio = newValue;
+
+            // Sum up ratios of other ingredients
+            let sumOthers = 0;
+            for (let i = 0; i < n; i++) {
+                if (i !== changedIndex) {
+                    sumOthers += ingredients[i].ratio;
+                }
+            }
+
+            const remaining = 100 - newValue;
+
+            // Proportional distribution
+            if (sumOthers > 0) {
+                for (let i = 0; i < n; i++) {
+                    if (i !== changedIndex) {
+                        ingredients[i].ratio = (ingredients[i].ratio / sumOthers) * remaining;
+                    }
+                }
+            } else {
+                // If others were all 0, distribute equally
+                const share = remaining / (n - 1);
+                for (let i = 0; i < n; i++) {
+                    if (i !== changedIndex) {
+                        ingredients[i].ratio = share;
+                    }
+                }
+            }
+
+            // Force exact 100% sum to prevent floating point drifts
+            let newSum = 0;
+            ingredients.forEach(ing => newSum += ing.ratio);
+            let diff = 100 - newSum;
+            if (Math.abs(diff) > 0.0001) {
+                // Adjust the largest other ingredient
+                let maxIdx = -1;
+                let maxVal = -1;
+                for (let i = 0; i < n; i++) {
+                    if (i !== changedIndex && ingredients[i].ratio > maxVal) {
+                        maxVal = ingredients[i].ratio;
+                        maxIdx = i;
+                    }
+                }
+                if (maxIdx !== -1) {
+                    ingredients[maxIdx].ratio += diff;
+                }
+            }
+
+            // Update range slider positions and textual percentages/weights in the DOM
+            ingredients.forEach((ing, i) => {
+                const slider = document.getElementById(`slider-${i}`);
+                const textVal = document.getElementById(`ratio-val-${i}`);
+                const weightVal = document.getElementById(`weight-val-${i}`);
+                
+                if (slider) slider.value = ing.ratio;
+                if (textVal) textVal.textContent = `${ing.ratio.toFixed(1)}%`;
+                
+                const weight = currentProduct.capacity * (ing.ratio / 100);
+                if (weightVal) weightVal.textContent = `(${weight.toFixed(1)}g)`;
+            });
+
+            validateRatiosAndSetSubmitState();
+
+            // Recalculate and update dashboard in real-time
+            if (dashboardVisible) {
+                calculateAndRender();
+            }
+        }
+
+        // Track when numeric inputs for capacity or price change
+        function handleInputChange() {
+            if (!currentProduct) return;
+            
+            // Read inputs
+            const capVal = parseFloat(capacityInput.value);
+            const priceVal = parseFloat(priceInput.value);
+
+            currentProduct.capacity = isNaN(capVal) || capVal <= 0 ? 0 : capVal;
+            currentProduct.price = isNaN(priceVal) || priceVal < 0 ? 0 : priceVal;
+
+            // Recalculate and update the converted gram labels next to sliders
+            currentProduct.ingredients.forEach((ing, index) => {
+                const weightVal = document.getElementById(`weight-val-${index}`);
+                if (weightVal) {
+                    const weight = currentProduct.capacity * (ing.ratio / 100);
+                    weightVal.textContent = `(${weight.toFixed(1)}g)`;
+                }
+            });
+
+            validateRatiosAndSetSubmitState();
+
+            // Real-time update if dashboard is already active
+            if (dashboardVisible) {
+                calculateAndRender();
+            }
+        }
+
+        // Validate ratio sum equals 100% and enable/disable submit button
+        function validateRatiosAndSetSubmitState() {
+            if (!currentProduct) return;
+
+            let sum = 0;
+            currentProduct.ingredients.forEach(ing => {
+                sum += ing.ratio;
+            });
+            
+            // Allow small float precision issues
+            const isValid = Math.abs(sum - 100) < 0.015;
+            totalRatioBadge.textContent = `합계: ${sum.toFixed(1)}%`;
+
+            if (isValid) {
+                validatorResult.innerHTML = '<span class="valid-msg"><i class="fa-solid fa-circle-check"></i> 배합비 100% 만족 (분석 가능)</span>';
+                submitBtn.disabled = false;
+            } else {
+                validatorResult.innerHTML = `<span class="invalid-msg"><i class="fa-solid fa-circle-exclamation"></i> 배합비 합계가 100%이어야 합니다. (현재: ${sum.toFixed(1)}%)</span>`;
+                submitBtn.disabled = true;
+            }
+        }
+
+        // Action when user clicks "원가 및 영양 분석 시작"
+        function startAnalysis() {
+            if (submitBtn.disabled) return;
+            dashboardVisible = true;
+
+            // Hide placeholder, show content
+            dashboardPlaceholder.style.display = "none";
+            dashboardContent.style.display = "block";
+            reportCard.style.display = "block";
+
+            // Update Top Guide Bar to Active State (Step 2)
+            stepGuideBar.className = "step-guide-bar active-step";
+            stepGuideBar.innerHTML = '<i class="fa-solid fa-chart-line"></i><span id="step-guide-text">📊 2단계: 탭을 이동하며 분석 결과와 공식을 확인하세요!</span>';
+
+            // Switch to Tab 1 (Default)
+            switchTab(1);
+
+            calculateAndRender();
+        }
+
+        // Perform calculation engine and update UI
+        function calculateAndRender() {
+            if (!currentProduct) return;
+
+            const capacity = currentProduct.capacity;
+            const price = currentProduct.price;
+
+            // --- A. COST CALCULATION ---
+            let totalRawCost = 0;
+            const ingredientWeights = [];
+            const ingredientCosts = [];
+
+            currentProduct.ingredients.forEach(ing => {
+                // ingredient weight = product capacity * (ratio / 100)
+                const weight = capacity * (ing.ratio / 100);
+                const cost = weight * ing.pricePerG;
+                totalRawCost += cost;
+
+                ingredientWeights.push({ name: ing.name, ratio: ing.ratio, weight: weight });
+                ingredientCosts.push({ name: ing.name, weight: weight, pricePerG: ing.pricePerG, cost: cost });
+            });
+
+            const packagingCost = currentProduct.packagingCost;
+            const processingCost = currentProduct.processingCost;
+            const manufacturingCost = totalRawCost + packagingCost + processingCost;
+            const margin = price - manufacturingCost;
+
+            // Render price text
+            summaryConsumerPrice.textContent = `${Math.round(price).toLocaleString()}원`;
+
+            // Calculate percentage shares of Consumer Price
+            let pctRaw = 0;
+            let pctPack = 0;
+            let pctProc = 0;
+            let pctMargin = 0;
+
+            if (price > 0) {
+                pctRaw = (totalRawCost / price) * 100;
+                pctPack = (packagingCost / price) * 100;
+                pctProc = (processingCost / price) * 100;
+                pctMargin = (margin / price) * 100;
+            }
+
+            // Redraw CSS Stacked Bar Graph
+            stackedBar.innerHTML = "";
+            
+            // Build segment values arrays
+            const segments = [];
+            
+            if (pctRaw > 0) {
+                segments.push({ className: "bg-raw", pct: pctRaw, value: totalRawCost, label: "원재료" });
+            }
+            if (pctPack > 0) {
+                segments.push({ className: "bg-pack", pct: pctPack, value: packagingCost, label: "포장" });
+            }
+            if (pctProc > 0) {
+                segments.push({ className: "bg-proc", pct: pctProc, value: processingCost, label: "가공" });
+            }
+
+            if (margin >= 0) {
+                if (pctMargin > 0 || segments.length === 0) {
+                    segments.push({ className: "bg-margin", pct: pctMargin, value: margin, label: "마진" });
+                }
+                legendMarginName.textContent = "유통 및 마진";
+                legendMarginDot.className = "legend-dot bg-cyan";
+                legendMarginVal.textContent = `${Math.round(margin).toLocaleString()}원 (${pctMargin.toFixed(1)}%)`;
+                legendMarginVal.style.color = "var(--text-primary)";
+            } else {
+                // Negative margin (loss)
+                const absPctMargin = Math.abs(pctMargin);
+                segments.push({ className: "bg-negative", pct: absPctMargin, value: margin, label: "손실" });
+                legendMarginName.textContent = "적자 (마진 부족)";
+                legendMarginDot.className = "legend-dot bg-rose";
+                legendMarginVal.textContent = `${Math.round(margin).toLocaleString()}원 (${pctMargin.toFixed(1)}%)`;
+                legendMarginVal.style.color = "var(--rose)";
+            }
+
+            // Append segments to bar graph DOM
+            segments.forEach(seg => {
+                const segEl = document.createElement("div");
+                segEl.className = `bar-segment ${seg.className}`;
+                segEl.style.width = `${seg.pct}%`;
+                
+                // Show text if width is decent
+                if (seg.pct > 7) {
+                    segEl.textContent = `${seg.pct.toFixed(0)}%`;
+                }
+                
+                // Tooltip info
+                segEl.innerHTML += `
+                    <div class="segment-tooltip">
+                        ${seg.label}: ${Math.round(seg.value).toLocaleString()}원 (${seg.pct.toFixed(1)}%)
+                    </div>
+                `;
+                stackedBar.appendChild(segEl);
+            });
+
+            // Update Cost Legend Texts
+            legendRawVal.textContent = `${Math.round(totalRawCost).toLocaleString()}원 (${pctRaw.toFixed(1)}%)`;
+            legendPackVal.textContent = `${Math.round(packagingCost).toLocaleString()}원 (${pctPack.toFixed(1)}%)`;
+            legendProcVal.textContent = `${Math.round(processingCost).toLocaleString()}원 (${pctProc.toFixed(1)}%)`;
+
+
+            // --- B. NUTRITION CALCULATION ---
+            let totalCal = 0;
+            let totalCarb = 0;
+            let totalSugar = 0;
+            let totalProtein = 0;
+            let totalFat = 0;
+            let totalSatfat = 0;
+            let totalSodium = 0;
+
+            const nutritionCalcsList = [];
+
+            currentProduct.ingredients.forEach(ing => {
+                const ingWeight = capacity * (ing.ratio / 100);
+                const factor = ingWeight / 100; // Database is per 100g
+
+                const itemCal = (ing.cal100g || 0) * factor;
+                const itemCarb = (ing.carb100g || 0) * factor;
+                const itemSugar = (ing.sugar100g || 0) * factor;
+                const itemProtein = (ing.protein100g || 0) * factor;
+                const itemFat = (ing.fat100g || 0) * factor;
+                const itemSatfat = (ing.satFat100g || 0) * factor;
+                const itemSodium = (ing.sodium100g || 0) * factor;
+
+                totalCal += itemCal;
+                totalCarb += itemCarb;
+                totalSugar += itemSugar;
+                totalProtein += itemProtein;
+                totalFat += itemFat;
+                totalSatfat += itemSatfat;
+                totalSodium += itemSodium;
+
+                nutritionCalcsList.push({
+                    name: ing.name,
+                    weight: ingWeight,
+                    cal100g: ing.cal100g || 0,
+                    itemCal: itemCal
+                });
+            });
+
+            // Render Nutrition Label (Tab 2)
+            nutLabelCapacity.textContent = `${capacity.toLocaleString()}g`;
+            nutLabelCalories.textContent = Math.round(totalCal).toLocaleString();
+
+            // Sodium
+            nutValSodium.textContent = `${Math.round(totalSodium).toLocaleString()}mg`;
+            nutPctSodium.textContent = `${Math.round((totalSodium / DAILY_VALUES.sodium) * 100)}%`;
+
+            // Carbohydrate
+            nutValCarb.textContent = `${totalCarb.toFixed(1)}g`;
+            nutPctCarb.textContent = `${Math.round((totalCarb / DAILY_VALUES.carb) * 100)}%`;
+
+            // Sugars
+            nutValSugar.textContent = `${totalSugar.toFixed(1)}g`;
+            nutPctSugar.textContent = `${Math.round((totalSugar / DAILY_VALUES.sugar) * 100)}%`;
+
+            // Fat
+            nutValFat.textContent = `${totalFat.toFixed(1)}g`;
+            nutPctFat.textContent = `${Math.round((totalFat / DAILY_VALUES.fat) * 100)}%`;
+
+            // Saturated Fat
+            nutValSatfat.textContent = `${totalSatfat.toFixed(1)}g`;
+            nutPctSatfat.textContent = `${Math.round((totalSatfat / DAILY_VALUES.satfat) * 100)}%`;
+
+            // Protein
+            nutValProtein.textContent = `${totalProtein.toFixed(1)}g`;
+            nutPctProtein.textContent = `${Math.round((totalProtein / DAILY_VALUES.protein) * 100)}%`;
+
+
+            // --- C. DUMP PROCESS GUIDE (Tab 3) ---
+            let weightCalcsHTML = "";
+            ingredientWeights.forEach(item => {
+                weightCalcsHTML += `<li><span>${item.name}</span> <span>${capacity.toLocaleString()}g × ${item.ratio.toFixed(1)}% = <strong>${item.weight.toFixed(2)}g</strong></span></li>`;
+            });
+
+            let costCalcsHTML = "";
+            ingredientCosts.forEach(item => {
+                costCalcsHTML += `<li><span>${item.name}</span> <span>${item.weight.toFixed(2)}g × ${item.pricePerG}원 = <strong>${Math.round(item.cost).toLocaleString()}원</strong></span></li>`;
+            });
+
+            let caloriesCalcHTML = "";
+            let caloriesTerms = [];
+            nutritionCalcsList.forEach(item => {
+                if (item.cal100g > 0) {
+                    caloriesTerms.push(`(${item.name}: ${item.cal100g}kcal × ${item.weight.toFixed(2)}/100)`);
+                }
+            });
+            caloriesCalcHTML = caloriesTerms.join("<br>+ ") + `<br>= <strong>${Math.round(totalCal).toLocaleString()} kcal</strong>`;
+
+            const tab3Content = document.getElementById("tab-content-3");
+            tab3Content.innerHTML = `
+                <div class="calculation-dump">
+                    <div class="dump-header"><i class="fa-solid fa-sack-dollar"></i> ■ [원가 계산 프로세스 가이드]</div>
+                    
+                    <div class="dump-section">
+                        <div class="dump-step-title">1. 총 용량(${capacity.toLocaleString()}g) 기준 원료별 배합 중량 산출</div>
+                        <ul class="dump-list">
+                            ${weightCalcsHTML}
+                        </ul>
+                        
+                        <div class="dump-step-title" style="margin-top: 14px;">2. 원료별 도매 단가 대입 및 순수 원재료비 총합 계산</div>
+                        <ul class="dump-list">
+                            ${costCalcsHTML}
+                            <li class="dump-total-line"><span>순수 원재료비 합계</span> <span><strong>${Math.round(totalRawCost).toLocaleString()}원</strong></span></li>
+                        </ul>
+                        
+                        <div class="dump-step-title" style="margin-top: 14px;">3. 최종 제조원가 산출 공식</div>
+                        <div class="dump-formula-box">
+                            제조원가 = 순수 원재료비(${Math.round(totalRawCost).toLocaleString()}원) + 포장재비(${packagingCost.toLocaleString()}원) + 공정가공비(${processingCost.toLocaleString()}원) = <strong>${Math.round(manufacturingCost).toLocaleString()}원</strong>
+                        </div>
+                    </div>
+
+                    <div class="dump-header" style="margin-top: 20px; border-color: var(--indigo);"><i class="fa-solid fa-calculator"></i> ■ [영양성분 산출 프로세스 가이드]</div>
+                    
+                    <div class="dump-section">
+                        <p style="font-size: 0.8rem; font-weight: 600; margin-bottom: 10px; color: var(--text-secondary);">- 각 원료 of (100g당 영양소) × (배합중량g / 100) 공식을 적용하여 합산함.</p>
+                        <div class="dump-step-title">총 칼로리 계산:</div>
+                        <div class="dump-formula-box" style="text-align: left; font-family: monospace; line-height: 1.6; word-break: break-all;">
+                            ${caloriesCalcHTML}
+                        </div>
+                    </div>
+                </div>
+            `;
+
+
+            // --- D. R&D CONSULTING REPORT ---
+            reportTextContent.textContent = currentProduct.report;
+        }
+    </script>
+</body>
+</html>
